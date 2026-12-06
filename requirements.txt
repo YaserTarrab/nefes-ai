@@ -1,0 +1,14 @@
+torch
+torchvision
+numpy
+pandas
+opencv-python
+pillow
+scikit-learn
+matplotlib
+tqdm
+grad-cam
+streamlit
+fastapi
+uvicorn
+jupyter

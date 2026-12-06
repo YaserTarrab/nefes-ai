@@ -1,0 +1,26 @@
+# Veri ve model ağırlıkları (depoya yüklenmez)
+data/*
+!data/.gitkeep
+*.pt
+*.pth
+*.onnx
+checkpoints/
+runs/
+outputs/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.env
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Editör / sistem
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
