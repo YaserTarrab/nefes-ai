@@ -46,7 +46,7 @@ on the type:
 
 &#x20; PMC7310947).
 
-\- Viral / interstitial pneumonia: involves the walls of the alveoli and airways,
+\- Viral     interstitial pneumonia: involves the walls of the alveoli and airways,
 
 &#x20; giving a fine, diffuse, often bilateral pattern (PMC7122935).
 
@@ -104,9 +104,9 @@ Guangzhou Women and Children's Medical Center, taken in routine care; low-qualit
 
 scans removed. Kaggle version: 5,856 images (4,273 pneumonia, of which 2,786
 
-bacterial and 1,487 viral; 1,583 normal). Labels: physician grading. 
+bacterial and 1,487 viral; 1,583 normal). Labels: physician grading.
 
-Original split: 5,216 train / 16 val /
+Original split: 5,216 train     16 val    
 
 624 test. Our team re-split train/val by patient (Task 02).
 
@@ -177,8 +177,4 @@ High AUC therefore does not prove the model uses the lungs. Our checks:
 Method: random sample per class from train and test. Labels were not changed;
 
 doubtful cases are recorded as "doubtful" for physician review.
-
-
-
-
 
