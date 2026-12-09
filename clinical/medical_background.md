@@ -106,7 +106,7 @@ scans removed. Kaggle version: 5,856 images (4,273 pneumonia, of which 2,786
 
 bacterial and 1,487 viral; 1,583 normal). Labels: physician grading.
 
-Original split: 5,216 train     16 val    
+Original split: 5,216 train     16 val
 
 624 test. Our team re-split train/val by patient (Task 02).
 
