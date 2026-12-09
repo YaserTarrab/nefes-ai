@@ -2,7 +2,7 @@
 
 
 
-&#x20;     1. Pneumonia in children
+&#x20;1. Pneumonia in children
 
 Pneumonia is an infection of the lung parenchyma. Chest radiography is commonly
 
@@ -18,7 +18,7 @@ So the labels are expert opinion, not ground truth.
 
 
 
-&#x20;     2. What happens in the lung and how it spreads
+&#x20;2. What happens in the lung and how it spreads
 
 In a healthy lung the alveoli are filled with air, which appears black on a
 
@@ -60,7 +60,7 @@ always diffuse: it can be round and focal, lobar, patchy or bilateral.
 
 
 
-&#x20;     3. Radiographic findings
+3\. Radiographic findings
 
 Normal: dark lungs with fine vessel markings, and sharp heart and diaphragm
 
@@ -96,7 +96,7 @@ Our task is binary (Normal vs Pneumonia), so these patterns are merged.
 
 
 
-&#x20;     4. Dataset
+&#x20;4. Dataset
 
 Kermany et al. (2018): AP chest radiographs of children aged 1-5 years from
 
@@ -112,7 +112,7 @@ Original split: 5,216 train     16 val
 
 
 
-&#x20;     5. Limitations
+5\. Limitations
 
 1\. Children 1-5 years only; no extension to infants or adults.
 
@@ -134,7 +134,7 @@ Original split: 5,216 train     16 val
 
 
 
-&#x20;     6. Shortcut learning
+&#x20;6. Shortcut learning
 
 A model minimizes error by the easiest route, not necessarily the intended one
 
@@ -172,9 +172,5 @@ High AUC therefore does not prove the model uses the lungs. Our checks:
 
 
 
-&#x20;     7. My image review (Task 01)
-
-Method: random sample per class from train and test. Labels were not changed;
-
-doubtful cases are recorded as "doubtful" for physician review.
+&#x20;    
 
