@@ -24,3 +24,7 @@ env/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Grad-CAM görselleri (python -m src.gradcam ile yeniden üretilir)
+results/gradcam/**/*.png
+results/*.zip

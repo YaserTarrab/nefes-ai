@@ -32,8 +32,8 @@ nefes-ai/
 │   ├── models/    # Model tanımları
 │   ├── train.py
 │   ├── evaluate.py
-│   └── gradcam.py
-├── app/           # Web arayüzü
+│   └── gradcam.py     # Grad-CAM ısı haritası
+├── app/           # Streamlit arayüzü
 └── docs/          # Dokümantasyon ve tıbbi arka plan
 ```
 
@@ -55,6 +55,7 @@ python -m src.data.download   # Veri setini indirir (~2,3 GB, ilk seferde)
 | [`src/data`](src/data/README.md) | Veri indirme, ayrım, Dataset ve DataLoader |
 | [`splits`](splits/README.md) | Sabit train / val / test ayrımı |
 | [`notebooks`](notebooks/README.md) | Veri analizi ve deneyler |
+| [`app`](app/README.md) | Streamlit arayüzü ve Grad-CAM |
 
 ## Çalışma kuralları
 
