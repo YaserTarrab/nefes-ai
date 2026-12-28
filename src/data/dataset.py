@@ -6,7 +6,7 @@ Ekibin ortak kullanacağı giriş noktası `get_dataloaders()` fonksiyonudur:
     train_loader, val_loader, test_loader, class_weights = get_dataloaders()
 
 Her batch `(images, labels)` döndürür:
-    images: float tensör [B, 3, 224, 224], ImageNet normalizasyonlu
+    images: float tensör [B, 3, img_size, img_size] (varsayılan 320x320), ImageNet normalizasyonlu
     labels: long tensör [B], 0 = NORMAL, 1 = PNEUMONIA
 """
 
@@ -49,10 +49,11 @@ class PneumoniaDataset(Dataset):
         return self.df["label"]
 
 
-def get_transforms(img_size: int = 224, train: bool = False):
-    """Eğitim için hafif veri artırma; doğrulama/test için yalnızca boyutlandırma.
+def get_transforms(img_size: int = 320, train: bool = False):
+    """Eğitim için güçlendirilmiş veri artırma; doğrulama/test için yalnızca deterministik ön işleme.
 
-    Yatay çevirme kullanılmaz: kalp sol tarafta olduğu için anatomik olarak yanlış olur.
+    KRİTİK: Yatay veya dikey çevirme (flip) kesinlikle kullanılmaz;
+    göğüs röntgeninde kalbin sol taraftaki anatomik yönelimi korunmalıdır.
     """
     common_end = [
         transforms.Grayscale(num_output_channels=3),   # ImageNet modelleri 3 kanal bekler
@@ -62,9 +63,14 @@ def get_transforms(img_size: int = 224, train: bool = False):
     if train:
         return transforms.Compose([
             transforms.Resize((img_size, img_size)),
-            transforms.RandomAffine(degrees=10, translate=(0.05, 0.05), scale=(0.9, 1.1)),
-            transforms.ColorJitter(brightness=0.1, contrast=0.1),
+            transforms.RandomAffine(degrees=15, translate=(0.08, 0.08), scale=(0.85, 1.15)),
+            transforms.ColorJitter(brightness=0.2, contrast=0.2),
+            transforms.RandomApply(
+                [transforms.GaussianBlur(kernel_size=3, sigma=(0.1, 1.0))],
+                p=0.25,
+            ),
             *common_end,
+            transforms.RandomErasing(p=0.2, scale=(0.02, 0.08), ratio=(0.3, 3.3), value=0.0),
         ])
     return transforms.Compose([transforms.Resize((img_size, img_size)), *common_end])
 
@@ -78,7 +84,7 @@ def compute_class_weights(labels: pd.Series) -> torch.Tensor:
 
 def get_dataloaders(
     splits_dir: str | Path = "splits",
-    img_size: int = 224,
+    img_size: int = 320,
     batch_size: int = 32,
     num_workers: int = 0,
 ):

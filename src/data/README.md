@@ -17,13 +17,13 @@ Veri setinin indirilmesi, hasta bazlı ayrımı ve PyTorch ile yüklenmesi.
 from src.data.dataset import get_dataloaders
 
 train_loader, val_loader, test_loader, class_weights = get_dataloaders(
-    splits_dir="splits", img_size=224, batch_size=32, num_workers=0
+    splits_dir="splits", img_size=320, batch_size=32, num_workers=0
 )
 ```
 
 | Çıktı | Açıklama |
 |---|---|
-| `images` | `float32`, `[B, 3, 224, 224]`, ImageNet normalizasyonlu |
+| `images` | `float32`, `[B, 3, 320, 320]`, ImageNet normalizasyonlu |
 | `labels` | `int64`, `[B]` — `0` NORMAL, `1` PNEUMONIA |
 | `class_weights` | `[2]` — `CrossEntropyLoss(weight=...)` için |
 
@@ -34,12 +34,14 @@ train_loader, val_loader, test_loader, class_weights = get_dataloaders(
 | Adım | Train | Val / Test |
 |---|---|---|
 | Gri tonlama | ✓ | ✓ |
-| 224×224 boyutlandırma | ✓ | ✓ |
-| Döndürme ±10°, kaydırma %5, ölçek 0.9–1.1 | ✓ | |
-| Parlaklık / kontrast ±%10 | ✓ | |
+| 320×320 boyutlandırma | ✓ | ✓ |
+| Döndürme ±15°, kaydırma %8, ölçek 0.85–1.15 | ✓ | |
+| Parlaklık / kontrast ±%20 | ✓ | |
+| Hafif Gaussian Blur (`p=0.25`, `kernel=3`) | ✓ | |
 | 3 kanala çoğaltma + ImageNet normalizasyonu | ✓ | ✓ |
+| Hafif Random Erasing (`p=0.2`, alan %2–8) | ✓ | |
 
-Yatay çevirme kullanılmaz; göğüs röntgeninde anatomik yönelimi bozar.
+Yatay veya dikey çevirme kullanılmaz; göğüs röntgeninde kalbin anatomik yönelimini bozar.
 
 ## Komutlar
 

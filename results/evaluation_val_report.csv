@@ -1,0 +1,4 @@
+model,split,balanced_accuracy,accuracy,sensitivity,specificity,f1,auc,nll,ece,temperature,threshold,tp,tn,fp,fn
+resnet50,val,0.9849,0.9826,0.9802,0.9896,0.9882,0.9978,0.0733,0.0096,0.5844,0.41,544,191,2,11
+densenet121,val,0.9841,0.984,0.9838,0.9845,0.9891,0.9933,0.0513,0.0079,0.4829,0.65,546,190,3,9
+efficientnet_b0,val,0.9848,0.9799,0.9748,0.9948,0.9863,0.9989,0.0855,0.0113,0.6672,0.42,541,192,1,14
