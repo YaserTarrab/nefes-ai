@@ -26,13 +26,13 @@ Model dosyaları `checkpoints/` klasöründe olmalıdır (`<model>_best.pth`, G�
 python -m src.gradcam --checkpoint checkpoints/efficientnet_b0_best.pth --image ornek.jpeg
 
 # Klinik inceleme seti: test bölümünden sınıf başına dengeli 24 görüntü
-python -m src.gradcam --checkpoint checkpoints/efficientnet_b0_best.pth --split test --n 24
+python -m src.gradcam --checkpoint checkpoints/efficientnet_b0_best.pth --split test --n 24 --out results/gradcam/round2
 
 # Yanlış sınıflandırılan test görüntüleri (FP / FN)
-python -m src.gradcam --checkpoint checkpoints/efficientnet_b0_best.pth --split test --mode errors --n 24
+python -m src.gradcam --checkpoint checkpoints/efficientnet_b0_best.pth --split test --mode errors --n 24 --out results/gradcam/round2
 ```
 
-Çıktılar `results/gradcam/balanced/` ve `results/gradcam/errors/` altına yazılır: her görüntü için yan yana röntgen + ısı haritası ve `gradcam_review.csv` (gerçek sınıf, tahmin, olasılık, boş `clinical_note` sütunu). Bu set Görev 01'in klinik değerlendirmesi içindir.
+Çıktılar `results/gradcam/round2/balanced/` ve `results/gradcam/round2/errors/` altına yazılır: her görüntü için yan yana röntgen + ısı haritası ve `gradcam_review.csv` (gerçek sınıf, tahmin, olasılık, boş `clinical_note` sütunu). Bu set Görev 01'in klinik değerlendirmesi içindir.
 
 | Model | Hedef katman |
 |---|---|
@@ -41,5 +41,7 @@ python -m src.gradcam --checkpoint checkpoints/efficientnet_b0_best.pth --split 
 | EfficientNet-B0 | `features[-1]` |
 
 Kenar çubuğu: model seçimi, ısı haritasının hangi sınıf için çizileceği, ısı haritası opaklığı.
+
+Görüntü boyutu, sıcaklık ve karar eşiği checkpoint dosyasından okunur.
 
 Isı haritası modelin nereye baktığını gösterir; kararın tıbben doğru olduğunu kanıtlamaz.

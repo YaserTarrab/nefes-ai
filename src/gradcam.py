@@ -29,7 +29,6 @@ from PIL import Image
 from src.data.dataset import CLASS_NAMES, get_transforms
 from src.models.architectures import build_model
 
-IMG_SIZE = 224
 DISPLAY_MAX = 512   # Görselleştirmede uzun kenar (px)
 
 
@@ -37,12 +36,19 @@ DISPLAY_MAX = 512   # Görselleştirmede uzun kenar (px)
 # Model
 # --------------------------------------------------------------------------- #
 def load_model(checkpoint_path: str | Path, device: str | None = None):
-    """Görev 03 checkpoint'ini yükler. (model, model_adı) döndürür."""
+    """Görev 03 checkpoint'ini yükler. (model, model_adı) döndürür.
+
+    Görüntü boyutu, sıcaklık ve karar eşiği checkpoint'ten okunup modele eklenir.
+    Bu alanları içermeyen Tur 1 dosyaları 224 px, T = 1 ve 0,5 eşiği ile çalışır.
+    """
     device = device or ("cuda" if torch.cuda.is_available() else "cpu")
     ckpt = torch.load(checkpoint_path, map_location=device, weights_only=False)
     name = ckpt["model_name"]
     model = build_model(name, num_classes=2, pretrained=False)
     model.load_state_dict(ckpt["state_dict"])
+    model.img_size = int(ckpt.get("img_size", 224))
+    model.temperature = float(ckpt.get("temperature", 1.0))
+    model.threshold = float(ckpt.get("threshold", 0.5))
     return model.to(device).eval(), name
 
 
@@ -109,24 +115,23 @@ def overlay_heatmap(image: Image.Image, cam: np.ndarray, alpha: float = 0.4) -> 
 def predict(model: torch.nn.Module, image: Image.Image) -> np.ndarray:
     """Sınıf olasılıkları: [p_normal, p_pneumonia]."""
     device = next(model.parameters()).device
-    x = get_transforms(IMG_SIZE, train=False)(image.convert("L")).unsqueeze(0).to(device)
+    x = get_transforms(model.img_size, train=False)(image.convert("L")).unsqueeze(0).to(device)
     with torch.no_grad():
-        return torch.softmax(model(x), dim=1)[0].cpu().numpy()
+        return torch.softmax(model(x) / model.temperature, dim=1)[0].cpu().numpy()
 
 
 def explain(model: torch.nn.Module, name: str, image: Image.Image, class_idx: int | None = None) -> dict:
     """Tek görüntü için tahmin ve Grad-CAM üretir.
 
     class_idx verilmezse tahmin edilen sınıf için ısı haritası çıkarılır.
-    Dönüş: label, probs, cam (224×224, 0–1), overlay (PIL, orijinal en-boy oranında)
+    Dönüş: label, probs, cam (model giriş boyutunda, 0–1), overlay (PIL, orijinal en-boy oranında)
     """
     device = next(model.parameters()).device
     image = image.convert("L")
-    x = get_transforms(IMG_SIZE, train=False)(image).unsqueeze(0).to(device)
+    x = get_transforms(model.img_size, train=False)(image).unsqueeze(0).to(device)
 
-    with torch.no_grad():
-        probs = torch.softmax(model(x), dim=1)[0].cpu().numpy()
-    pred = int(probs.argmax())
+    probs = predict(model, image)
+    pred = int(probs[1] >= model.threshold)
     class_idx = pred if class_idx is None else class_idx
 
     cam_fn = GradCAM(model, target_layer(model, name))
@@ -170,7 +175,7 @@ def run_split(model, name, split: str, n: int, out_dir: Path, mode: str = "balan
 
     if mode == "errors":
         probs = [predict(model, Image.open(root / p))[1] for p in df["path"]]
-        df = df.assign(p_pneumonia=probs, pred=(np.array(probs) >= 0.5).astype(int))
+        df = df.assign(p_pneumonia=probs, pred=(np.array(probs) >= model.threshold).astype(int))
         wrong = df[df["pred"] != df["label"]]
         print(f"{split}: {len(wrong)} hatalı tahmin "
               f"(FP {int(((wrong.label == 0)).sum())}, FN {int(((wrong.label == 1)).sum())})")
@@ -200,7 +205,7 @@ def run_split(model, name, split: str, n: int, out_dir: Path, mode: str = "balan
             "clinical_note": "",
         })
 
-    with open(out_dir / "gradcam_review.csv", "w", newline="", encoding="utf-8") as f:
+    with open(out_dir / "gradcam_review.csv", "w", newline="", encoding="utf-8-sig") as f:
         writer = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
         writer.writeheader()
         writer.writerows(rows)

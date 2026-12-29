@@ -1,7 +1,7 @@
 """Eğitilmiş modellerin olasılık ortalaması ile topluluk (ensemble) değerlendirmesi.
 
 Her model PNEUMONIA olasılığı üretir; topluluk tahmini bu olasılıkların
-ortalamasıdır (eşik 0,5). Modeller ve topluluk aynı bölüm üzerinde karşılaştırılır.
+ortalamasıdır (eşik 0,5). Tekil modeller checkpoint'teki sıcaklık ve eşikle ölçülür.
 
 Kullanım:
     python -m src.models.ensemble                 # val üzerinde
@@ -32,7 +32,7 @@ def predict_loader(model, loader, device) -> np.ndarray:
     """Bölümdeki tüm görüntüler için PNEUMONIA olasılıkları."""
     probs = []
     for images, _ in loader:
-        logits = model(images.to(device))
+        logits = model(images.to(device)) / model.temperature
         probs.append(torch.softmax(logits, dim=1)[:, 1].cpu().numpy())
     return np.concatenate(probs)
 
@@ -50,20 +50,21 @@ def main():
         parser.error("Topluluk için en az iki checkpoint gerekir (checkpoints/*_best.pth).")
 
     device = "cuda" if torch.cuda.is_available() else "cpu"
-    _, val_loader, test_loader, _ = get_dataloaders(
-        batch_size=args.batch_size, num_workers=args.num_workers
-    )
-    loader = val_loader if args.split == "val" else test_loader
-    df = loader.dataset.df[["path", "label"]].copy()
-    y_true = df["label"].to_numpy()
-
+    df, y_true = None, None
     results, prob_cols = {}, []
     for ckpt in args.checkpoints:
         model, name = load_model(ckpt, device)
+        _, val_loader, test_loader, _ = get_dataloaders(
+            img_size=model.img_size, batch_size=args.batch_size, num_workers=args.num_workers
+        )
+        loader = val_loader if args.split == "val" else test_loader
+        if df is None:
+            df = loader.dataset.df[["path", "label"]].copy()
+            y_true = df["label"].to_numpy()
         p = predict_loader(model, loader, device)
         df[name] = p.round(5)
         prob_cols.append(name)
-        results[name] = compute_metrics(y_true, (p >= THRESHOLD).astype(int), p)
+        results[name] = compute_metrics(y_true, (p >= model.threshold).astype(int), p)
         print(f"{name:16s} tamamlandı")
         del model
 
@@ -80,6 +81,7 @@ def main():
 
     table = pd.DataFrame(results).T[["accuracy", "sensitivity", "specificity", "f1", "auc", "fp", "fn"]]
     table = table.astype({"fp": int, "fn": int})
+    table.insert(0, "balanced_acc", ((table["sensitivity"] + table["specificity"]) / 2).round(4))
     print(f"\n{args.split} ({len(df)} görüntü)\n")
     print(table.to_string())
 

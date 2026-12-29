@@ -1,0 +1,55 @@
+{
+  "split": "val",
+  "threshold": 0.5,
+  "models": [
+    "densenet121",
+    "efficientnet_b0",
+    "resnet50"
+  ],
+  "metrics": {
+    "densenet121": {
+      "accuracy": 0.9826,
+      "sensitivity": 0.982,
+      "specificity": 0.9845,
+      "f1": 0.9882,
+      "auc": 0.9933,
+      "tp": 545,
+      "tn": 190,
+      "fp": 3,
+      "fn": 10
+    },
+    "efficientnet_b0": {
+      "accuracy": 0.9799,
+      "sensitivity": 0.9748,
+      "specificity": 0.9948,
+      "f1": 0.9863,
+      "auc": 0.999,
+      "tp": 541,
+      "tn": 192,
+      "fp": 1,
+      "fn": 14
+    },
+    "resnet50": {
+      "accuracy": 0.9826,
+      "sensitivity": 0.9802,
+      "specificity": 0.9896,
+      "f1": 0.9882,
+      "auc": 0.9979,
+      "tp": 544,
+      "tn": 191,
+      "fp": 2,
+      "fn": 11
+    },
+    "ensemble": {
+      "accuracy": 0.984,
+      "sensitivity": 0.982,
+      "specificity": 0.9896,
+      "f1": 0.9891,
+      "auc": 0.9986,
+      "tp": 545,
+      "tn": 191,
+      "fp": 2,
+      "fn": 10
+    }
+  }
+}

@@ -86,6 +86,7 @@ with col_res:
         st.success(f"**NORMAL** — olasılık %{(1 - p_pneu) * 100:.1f}")
     st.progress(p_pneu, text=f"Pnömoni olasılığı: %{p_pneu * 100:.1f}")
     st.markdown(f"**Model:** `{model_name}`")
+    st.caption(f"Giriş boyutu: {model.img_size} px · Karar eşiği: %{model.threshold * 100:.0f}")
 
 st.divider()
 st.caption(
