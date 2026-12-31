@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nefes AI</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%231250d6'/%3E%3Cpath d='M16 6v9m0 0c-2 0-3-3-5-3-3 0-5 7-5 11 0 4 8 2 8-3m2-5c2 0 3-3 5-3 3 0 5 7 5 11 0 4-8 2-8-3' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-view="empty">
+<canvas id="gl" aria-hidden="true"></canvas>
+
+<header>
+  <a class="brand" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 4v11m0 0c-2 0-3-3-5-3-3 0-6 7-6 12 0 4 9 2 9-4m2-5c2 0 3-3 5-3 3 0 6 7 6 12 0 4-9 2-9-4"/></svg>Nefes AI</a>
+  <button id="add" class="ghost">Röntgen ekle</button>
+</header>
+
+<main>
+  <section class="intro" id="empty">
+    <h1>Röntgeni bırakın, birlikte okuyalım</h1>
+    <p>Çocuk göğüs röntgeninde zatürre (pnömoni) arayan bir yapay zeka denemesi.</p>
+    <ol class="steps"><li>Röntgeni yükleyin</li><li>Üç model ayrı ayrı okusun</li><li>Kararı ve baktıkları yeri görün</li></ol>
+    <div class="cta"><button class="primary" id="pick">Röntgen seç</button><button class="ghost" id="demo">Örnek röntgen dene</button></div>
+    <small id="note">Ya da dosyayı ekranın herhangi bir yerine sürükleyin. JPEG, PNG.</small>
+  </section>
+
+  <nav class="strip" id="strip" aria-label="Bu oturumdaki röntgenler" hidden></nav>
+
+  <section class="viewer" id="viewer" aria-label="Röntgen" hidden>
+    <div class="stage" id="stage">
+      <div class="film" id="film" tabindex="0" role="group" aria-label="Röntgen. Büyüteç ve 3B görünümde ok tuşlarını kullanabilirsiniz.">
+        <canvas id="base"></canvas>
+        <svg id="marks" aria-hidden="true"></svg>
+        <canvas id="lens" aria-hidden="true" hidden></canvas>
+      </div>
+    </div>
+    <div class="dock" id="tools" hidden>
+      <div class="modes" role="radiogroup" aria-label="Görünüm"><i class="thumb" id="thumb"></i>
+        <label><input type="radio" name="mode" value="mark" checked><span>Bakılan yer</span></label>
+        <label><input type="radio" name="mode" value="lens"><span>Büyüteç</span></label>
+        <label><input type="radio" name="mode" value="heat"><span>Isı haritası</span></label>
+        <label><input type="radio" name="mode" value="relief"><span>3B harita</span></label>
+        <label><input type="radio" name="mode" value="plain"><span>Sade</span></label>
+      </div>
+    </div>
+    <div class="legend" id="legend" hidden><span>Kararı az etkiledi</span><i></i><span>Çok etkiledi</span></div>
+    <p class="hint" id="hint" aria-live="polite"></p>
+  </section>
+
+  <aside class="reading" id="reading" aria-live="polite" hidden>
+    <div id="busy" hidden><h2>Okunuyor</h2><p class="soft">İlk röntgende modeller yüklendiği için biraz daha uzun sürer.</p></div>
+    <div id="fail" hidden><h2 id="failTitle"></h2><p class="lead" id="failText"></p>
+      <div class="cta" id="rejectActions" hidden><button class="primary" id="other">Başka görüntü seç</button><button class="ghost" id="force">Yine de oku</button></div></div>
+    <div id="result" hidden>
+      <p class="ask">Zatürre (pnömoni) var mı?</p>
+      <h2 class="verdict" id="verdict"></h2>
+      <p class="lead" id="lead"></p>
+      <p class="warn" id="warn" hidden></p>
+      <h3 id="agree"></h3>
+      <p class="soft" id="agreeNote"></p>
+      <div class="rows" id="rows"></div>
+      <button id="save" class="ghost">Görüntüyü kaydet</button>
+      <details><summary>Ayrıntılar</summary>
+      <fieldset class="target"><legend>Haritada ne gösterilsin?</legend>
+        <label><input type="radio" name="cls" value="PNEUMONIA"><span>Pnömoni dedirten yerler</span></label>
+        <label><input type="radio" name="cls" value="NORMAL"><span>Normal dedirten yerler</span></label>
+      </fieldset>
+      <label class="invert"><input type="checkbox" id="invert"><span>Röntgenin renklerini ters çevir</span></label>
+      <p class="soft limits" id="limits"></p>
+      </details>
+    </div>
+  </aside>
+</main>
+
+<footer>Araştırma ve eğitim amaçlıdır, tıbbi tanı aracı değildir. Modeller yalnızca 1–5 yaş çocuk röntgenleriyle eğitildi.</footer>
+<input type="file" id="file" accept="image/jpeg,image/png" multiple hidden>
+<script src="particles.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

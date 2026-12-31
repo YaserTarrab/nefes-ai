@@ -1,17 +1,34 @@
 # app
 
-Streamlit web arayüzü: göğüs röntgeni yüklenir, model tahmini ve Grad-CAM ısı haritası gösterilir.
+Web arayüzü: göğüs röntgeni yüklenir, üç modelin tahmini ve Grad-CAM ısı haritaları gösterilir.
 
 ## Çalıştırma
 
 ```powershell
 python -m pip install -r requirements.txt
-streamlit run app/app.py
+python -m uvicorn app.server:app
 ```
 
-Model dosyaları `checkpoints/` klasöründe olmalıdır (`<model>_best.pth`, Görev 03). Varsayılan model `efficientnet_b0_best.pth`; kenar çubuğundan değiştirilebilir.
+Tarayıcıda http://127.0.0.1:8000 adresi açılır. Model dosyaları `checkpoints/` klasöründe olmalıdır (`<model>_best.pth`, Görev 03); eksik model listede gösterilmez.
 
-## Ekran
+| Dosya | İçerik |
+|---|---|
+| `server.py` | FastAPI sunucusu: tahmin ve Grad-CAM |
+| `xray_check.py` | Görüntü göğüs röntgeni mi denetimi; değilse okunmaz |
+| `xray_reference.npz` | Denetimin eğitim röntgenlerinden çıkarılan referansı |
+| `config.json` | Model dosyaları, varsayılan model ve test sonuçları |
+| `static/` | Arayüz (HTML, CSS, JavaScript) |
+| `static/ornekler/` | Deneme için dört röntgen (Kermany ve ark., 2018, CC BY 4.0) |
+
+Model değişince `config.json` içindeki dosya adı ve test sayıları (`test_fp`, `test_normal`) güncellenir. Görüntüler sunucuda saklanmaz.
+
+Röntgen denetimi 624 test röntgeninin 618'ini kabul etti; denenen 551 ilgisiz görüntünün (logo, yüz, fotoğraf, metin, gürültü) hiçbirini kabul etmedi. Yanlış reddedilen röntgen "Yine de oku" ile okunabilir.
+
+## Streamlit sürümü (`app.py`)
+
+```powershell
+streamlit run app/app.py
+```
 
 | Alan | İçerik |
 |---|---|
